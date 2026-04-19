@@ -1,0 +1,32 @@
+import { ClientMessage, ServerMessage } from "./protocol"
+
+type MessageHandler = (msg: ServerMessage) => void;
+
+export class WsClient {
+    private socket: WebSocket | null = null;
+
+    constructor(private onMessage: MessageHandler) {}
+
+    connect() {
+        const proto = window.location.protocol === "https:" ? "wss" : "ws";
+        const url = `${proto}://${window.location.host}/ws`;
+        this.socket = new WebSocket(url);
+        this.socket.onmessage = (event) => {
+            const data = JSON.parse(event.data) as ServerMessage;
+            this.onMessage(data);
+        };
+        this.socket.onclose = () => {
+            this.socket = null;
+        }
+    }
+
+    send(msg: ClientMessage) {
+        if (!this.socket) return;
+        this.socket.send(JSON.stringify(msg));
+    }
+
+    disconnect() {
+        this.socket?.close();
+        this.socket = null;
+    }
+}
