@@ -1,18 +1,26 @@
-use axum::{
-    routing::get,
-    Router,
-};
+use axum::serve;
+use routes::app_router;
+use tokio::net::TcpListener;
+use tracing::info;
+use tracing_subscriber;
+
+mod routes;
+mod ws;
 
 #[tokio::main]
 async fn main() {
-    // 1. Define your routes
-    let app = Router::new().route("/", get(|| async { "Hello, Axum!" }));
+    tracing_subscriber::fmt::init();
 
-    // 2. Bind to an address and start the server
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
+    let app = app_router();
+    let addr = "0.0.0.0:3000";
+
+    let listener = TcpListener::bind(addr)
         .await
-        .unwrap();
-    
-    println!("Server running on http://127.0.0.1:3000");
-    axum::serve(listener, app).await.unwrap();
+        .expect("Failed to bind address");
+
+    info!("Server listening on {}", addr);
+
+    serve(listener, app)
+        .await
+        .expect("Server failed");
 }

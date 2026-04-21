@@ -1,18 +1,105 @@
-import type { JSX } from "react";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { WsClient } from "../shared/ws";
+import { ClientMessage, ServerMessage } from "../shared/protocol";
 
-export function ControllerApp(): JSX.Element {
-    useEffect(() => {
-        const client = new WsClient((msg) => {
-            console.log("Server:", msg);
-        });
+export function ControllerApp() {
+  const [started, setStarted] = useState(false);
+  const wsRef = useRef<WsClient | null>(null);
 
-        client.connect();
+  // --- Start button handler (user gesture required) ---
+  async function startController() {
+    try {
+      // Enter fullscreen (required before orientation lock)
+      if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
 
-        return () => {
-            client.disconnect();
-        };
-    }, []);
-  return <div>Controller connected</div>;
+      // Best‑effort landscape lock (works on Android, ignored on iOS)
+      if (screen.orientation?.lock) {
+        await screen.orientation.lock("landscape");
+      }
+    } catch (err) {
+      // Browsers may reject this; it's OK to continue
+      console.warn("Fullscreen/orientation not available:", err);
+    }
+
+    setStarted(true);
+  }
+
+  // --- WebSocket lifecycle ---
+  useEffect(() => {
+    if (!started) return;
+
+    // Prevent multiple connections
+    if (wsRef.current) return;
+
+    const client = new WsClient((msg: ServerMessage) => {
+      console.log("Server message:", msg);
+    });
+
+    client.connect();
+    wsRef.current = client;
+
+    // Example: send initial ping
+    client.send({ type: "ping" });
+
+    return () => {
+      client.disconnect();
+      wsRef.current = null;
+    };
+  }, [started]);
+
+  // --- UI before starting ---
+  if (!started) {
+    return (
+      <div
+        style={{
+          height: "100vh",
+          display: "grid",
+          placeItems: "center",
+          background: "#000",
+          color: "#fff",
+          textAlign: "center",
+        }}
+      >
+        <div>
+          <h1>Controller</h1>
+
+          <button
+            onClick={startController}
+            style={{
+              fontSize: "24px",
+              padding: "20px 32px",
+              borderRadius: "12px",
+              border: "none",
+              cursor: "pointer",
+            }}
+          >
+            Start Controller
+          </button>
+
+          <p style={{ marginTop: 16, opacity: 0.8 }}>
+            Tap to enter fullscreen and begin
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // --- Active controller UI ---
+  return (
+    <div
+      style={{
+        height: "100vh",
+        background: "#111",
+        color: "#fff",
+        display: "grid",
+        placeItems: "center",
+        touchAction: "none",
+      }}
+    >
+      <h2>Controller Active</h2>
+      {/* 🔧 Controller UI (joystick, buttons, etc.) goes here */}
+    </div>
+  );
 }

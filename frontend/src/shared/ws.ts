@@ -8,8 +8,9 @@ export class WsClient {
     constructor(private onMessage: MessageHandler) {}
 
     connect() {
-        const proto = window.location.protocol === "https:" ? "wss" : "ws";
-        const url = `${proto}://${window.location.host}/ws`;
+        const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+        const host = window.location.hostname;
+        const url = `${protocol}://${host}:3000/ws`;
         this.socket = new WebSocket(url);
         this.socket.onmessage = (event) => {
             const data = JSON.parse(event.data) as ServerMessage;
