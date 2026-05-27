@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { WsClient } from "../shared/ws";
 import { ClientMessage, ServerMessage } from "../shared/protocol";
+import Joystick from 'rc-joystick';
+
 
 export function ControllerApp() {
   const [started, setStarted] = useState(false);
@@ -91,15 +93,30 @@ export function ControllerApp() {
     <div
       style={{
         height: "100vh",
-        background: "#111",
-        color: "#fff",
-        display: "grid",
-        placeItems: "center",
+        background: "#ee0c0c",
+        color: "#4f13dd",
         touchAction: "none",
       }}
     >
       <h2>Controller Active</h2>
-      {/* 🔧 Controller UI (joystick, buttons, etc.) goes here */}
+        <div style={{ width: "50vw", height: "100vh", display: "grid", placeItems: "center", position: "absolute", left: -50, top: 50 }}>
+          <Joystick />
+        </div>
+        <div style={{ width: "50vw", height: "100vh", display: "grid", placeItems: "center", position: "absolute", right: -50, top: 50 }}>
+          <button
+            // onClick={startController}
+            style={{
+              fontSize: "50px",
+              padding: "20px 32px",
+              borderRadius: "12px",
+              border: "none",
+              cursor: "pointer",
+              transform: 'rotate(-45deg)'
+            }}
+          >
+            Click
+          </button>
+        </div>
     </div>
   );
 }
