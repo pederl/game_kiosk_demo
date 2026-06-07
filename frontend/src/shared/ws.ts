@@ -22,7 +22,11 @@ export class WsClient {
     }
 
     send(msg: ClientMessage) {
-        if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
+        if (!this.socket || this.socket.readyState !== WebSocket.OPEN)
+        {
+            console.warn("WebSocket not connected, cannot send message:", msg);
+            return;
+        }
         this.socket.send(JSON.stringify(msg));
     }
 

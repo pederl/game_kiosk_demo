@@ -6,8 +6,17 @@ pub enum ClientMessage {
     #[serde(rename = "ping")]
     Ping,
 
+    #[serde(rename = "im_a_screen")]
+    ImAScreen,
+
+    #[serde(rename = "im_a_controller")]
+    ImAController,
+
     #[serde(rename = "controller_input")]
     ControllerInput {x: f32, y: f32 },
+
+    #[serde(rename = "controller_click")]
+    ControllerClick,
 }
 
 #[derive(Debug, Serialize)]
@@ -16,6 +25,18 @@ pub enum ServerMessage {
     #[serde(rename = "pong")]
     Pong,
 
+    #[serde(rename = "connected")]
+    Connected,
+
+    #[serde(rename = "new_controller")]
+    NewController { client_id: String},
+
     #[serde(rename = "state")]
     State { status: String},
+
+    #[serde(rename = "controller_input")]
+    ControllerInput {x: f32, y: f32 },
+
+    #[serde(rename = "controller_click")]
+    ControllerClick,
 }

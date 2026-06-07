@@ -1,0 +1,6 @@
+#TODO
+- add 'clickable' objects
+- add game class to frontend
+- allow more controllers at the same time
+- write username and choose color
+- finish game logic
