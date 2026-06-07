@@ -19,8 +19,12 @@ export function ScreenApp() {
   const wsRef = useRef<WsClient | null>(null);
   const [spawnedItems, setSpawnedItems] = useState<SpawnedItem[]>([]);
   const inputRef = useRef({ x: 0, y: 0 })
+  const clickRef = useRef({ c: false })
   const [coord, setCoord] = useState<Position>({ x: window.innerWidth / 6, y: window.innerHeight / 2 });
+  const [isVisible, setIsVisible] = useState<boolean>(false);
   const moveSpeed = 10;
+  var playerNumber = 0;
+  const boxRef = useRef<HTMLDivElement>(null);
 
   // Bind the properties safely to inline styles using React.CSSProperties
   const dynamicStyle: React.CSSProperties = {
@@ -48,6 +52,9 @@ export function ScreenApp() {
             type: "im_a_screen"
           } as ClientMessage);
         } else if (msg.type === "new_controller") {
+          console.log("Controller connected");
+          playerNumber++;
+          setIsVisible(true);
           spawnItem();
         } else if (msg.type === "controller_input") {
           console.log("Controller input:", msg.x, msg.y);
@@ -57,6 +64,10 @@ export function ScreenApp() {
           };
         } else if (msg.type === "controller_click") {
           console.log("click received");
+          clickRef.current = {
+            c: true
+          }
+
         }
       });
 
@@ -85,8 +96,23 @@ export function ScreenApp() {
         y: Math.max(Math.min(prev.y + inputRef.current.y, window.innerHeight - 30), 0),
       }));
 
-      // console.log("x, y:", x, y);
-      // console.log("coord:", coord.x, coord.y);
+      if (clickRef.current.c) {
+        clickRef.current = {
+          c: false
+        }
+
+        if (boxRef.current === null) {
+          return;
+        }
+        const rect = boxRef.current.getBoundingClientRect();
+        if (rect.left < coord.x + 15 &&
+          rect.right > coord.x + 15 &&
+          window.innerHeight - rect.top > coord.y + 15 &&
+          window.innerHeight - rect.bottom < coord.y + 15) {
+            console.log("START GAME!");
+        }
+      }
+
       requestAnimationFrame(loop);
     }
 
@@ -99,7 +125,8 @@ export function ScreenApp() {
 
   const spawnItem = () => {
     const newItem = {
-      id: Date.now(), // Unique key requirement
+      ref: '$player_{playerNumber}',
+      id: playerNumber, // Unique key requirement
       x: 50,
       y: 50,
     };
@@ -151,6 +178,27 @@ export function ScreenApp() {
           Open your phone camera and scan the QR code
         </p>
       </div>
+
+      {isVisible && (
+        <div
+          ref={boxRef}
+          style={{
+            position: 'absolute',
+            bottom: '20px'
+          }}>
+          <button
+            style={{
+              fontSize: "24px",
+              padding: "20px 32px",
+              borderRadius: "12px",
+              border: "none",
+              cursor: "pointer",
+            }}
+          >
+            START GAME
+          </button>
+        </div>
+      )}
 
       {spawnedItems.map((item) => (
         <div
