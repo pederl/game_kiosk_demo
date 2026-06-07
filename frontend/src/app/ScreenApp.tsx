@@ -19,7 +19,7 @@ export function ScreenApp() {
   const wsRef = useRef<WsClient | null>(null);
   const [spawnedItems, setSpawnedItems] = useState<SpawnedItem[]>([]);
   const inputRef = useRef({ x: 0, y: 0 })
-  const [coord, setCoord] = useState<Position>({ x: 0, y: 0 });
+  const [coord, setCoord] = useState<Position>({ x: window.innerWidth / 6, y: window.innerHeight / 2 });
   const moveSpeed = 10;
 
   // Bind the properties safely to inline styles using React.CSSProperties
@@ -31,7 +31,6 @@ export function ScreenApp() {
     height: '30px',
     borderRadius: '50%',
     backgroundColor: '#ff4757',
-    transform: 'translate(-50%, -50%)', // Center element on cursor
     pointerEvents: 'none', // Prevent element from blocking events
   };
 
@@ -82,8 +81,8 @@ export function ScreenApp() {
         return;
       
       setCoord((prev) => ({
-        x: Math.max(Math.min(prev.x + inputRef.current.x, window.innerWidth), 0),
-        y: Math.max(Math.min(prev.y + inputRef.current.y, window.innerHeight), 0),
+        x: Math.max(Math.min(prev.x + inputRef.current.x, window.innerWidth - 30), 0),
+        y: Math.max(Math.min(prev.y + inputRef.current.y, window.innerHeight - 30), 0),
       }));
 
       // console.log("x, y:", x, y);
