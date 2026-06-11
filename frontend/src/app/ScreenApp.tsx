@@ -38,7 +38,7 @@ export function ScreenApp() {
     pointerEvents: 'none', // Prevent element from blocking events
   };
 
-    // --- WebSocket lifecycle ---
+  // --- WebSocket lifecycle ---
   useEffect(() => {
     const connect = async () => {
       // Prevent multiple connections
@@ -67,7 +67,6 @@ export function ScreenApp() {
           clickRef.current = {
             c: true
           }
-
         }
       });
 
@@ -84,6 +83,7 @@ export function ScreenApp() {
     connect();
   });
 
+  // --- Movement lifecycle ---
   useEffect(() => {
     let running = true;
 
