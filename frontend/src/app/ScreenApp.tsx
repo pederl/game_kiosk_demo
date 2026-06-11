@@ -40,10 +40,10 @@ export function ScreenApp() {
 
   // --- WebSocket lifecycle ---
   useEffect(() => {
-    const connect = async () => {
+    const connect = () => {
       // Prevent multiple connections
       if (wsRef.current) return;
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      // await new Promise((resolve) => setTimeout(resolve, 1));
 
       const client = new WsClient((msg: ServerMessage) => {
         if (msg.type === "connected") {

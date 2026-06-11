@@ -97,10 +97,10 @@ export function AchtungScreenApp() {
 
   // --- WebSocket lifecycle ---
   useEffect(() => {
-    const connect = async () => {
+    const connect = () => {
       // Prevent multiple connections
       if (wsRef.current) return;
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      // await new Promise((resolve) => setTimeout(resolve, 50));
 
       const client = new WsClient((msg: ServerMessage) => {
         if (msg.type === "connected") {
