@@ -1,6 +1,22 @@
 #TODO
-- add 'clickable' objects
-- add game class to frontend
 - allow more controllers at the same time
-- write username and choose color
+    * add player object in screen and game app
+    * add list of player objects in screen and game app
+    * add list of player connections in backend
+    * send playerId with input messages
+    * connect correct input to correct object
+- write username and choose color at start of controller screen
+    * color screen dependent on chosen color
+    * color objects dependent on chosen color
+    * add username to screen?
+    * use username in highscore
+    * remove player objects when disconnecting
 - finish game logic
+    * star game from screen
+    * end player objects when game over logic is triggered
+    * end game when only 1 player left
+    * add highscore (and save?)
+    * go back to main screen and show highscore
+
+    cargo run
+    npm run -- dev --host
