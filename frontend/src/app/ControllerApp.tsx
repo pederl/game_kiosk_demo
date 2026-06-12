@@ -38,9 +38,9 @@ export function ControllerApp() {
   async function startController() {
     try {
       // Enter fullscreen (required before orientation lock)
-      // if (document.documentElement.requestFullscreen) {
-      //   await document.documentElement.requestFullscreen();
-      // }
+      if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
 
       // Best‑effort landscape lock (works on Android, ignored on iOS)
       if (screen.orientation?.lock) {

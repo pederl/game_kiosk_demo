@@ -90,12 +90,28 @@ async fn handle_client_message(
         }
 
         ClientMessage::ImAScreen => {
+            let players_snapshot = {
+                let mut app_state = state.lock().await;
+                if let Some(screen_sender) = sender.take() {
+                    app_state.screen = Some(screen_sender);
+                } else {
+                    return HandleResult::Continue;
+                }
+
+                app_state.players.values().cloned().collect::<Vec<PlayerConnection>>()
+            };
+
             let mut app_state = state.lock().await;
-            if let Some(screen_sender) = sender.take() {
-                app_state.screen = Some(screen_sender);
-                return HandleResult::BecomeScreen;
+            if let Some(screen) = &mut app_state.screen {
+                for player in players_snapshot {
+                    let msg = ServerMessage::NewPlayer { id: player.id, username: player.username, color: player.color };
+                    let _ = screen.send(Message::Text(serde_json::to_string(&msg).unwrap().into(),)).await;
+                }
+                let msg = ServerMessage::StartGame;
+                let _ = screen.send(Message::Text(serde_json::to_string(&msg).unwrap().into(),)).await;
             }
-            return HandleResult::Continue;
+
+            return HandleResult::BecomeScreen;
         }
  
         ClientMessage::ImAController {username, color } => {

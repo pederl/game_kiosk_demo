@@ -34,6 +34,9 @@ pub enum ServerMessage {
     #[serde(rename = "player_left")]
     PlayerLeft { id: i32 },
 
+    #[serde(rename = "start_game")]
+    StartGame,
+
     #[serde(rename = "state")]
     State { status: String},
 

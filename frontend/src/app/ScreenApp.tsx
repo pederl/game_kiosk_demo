@@ -40,6 +40,12 @@ export function ScreenApp() {
   const boxRef = useRef<HTMLDivElement>(null);
 
 
+  function getRandomInt(min: number, max: number): number {
+    const minCeiled = Math.ceil(min);
+    const maxFloored = Math.floor(max);
+    return Math.floor(Math.random() * (maxFloored - minCeiled + 1) + minCeiled);
+  }
+
   // --- WebSocket lifecycle ---
   useEffect(() => {
     const connect = () => {
@@ -144,17 +150,17 @@ export function ScreenApp() {
   });
 
   const updatePlayerItemPos = (id: number, input: Position) => {
-      setPlayerItems((prevItems) =>
-        prevItems.map((item) =>
-          item.id === id
-            ? { ...item, position: {
-              x: Math.max(Math.min(item.position.x + input.x, window.innerWidth - 30), 0),
-              y: Math.max(Math.min(item.position.y + input.y, window.innerHeight - 30), 0),
-            } }
-            : item
-        )
-      );
-    };
+    setPlayerItems((prevItems) =>
+      prevItems.map((item) =>
+        item.id === id
+          ? { ...item, position: {
+            x: Math.max(Math.min(item.position.x + input.x, window.innerWidth - 30), 0),
+            y: Math.max(Math.min(item.position.y + input.y, window.innerHeight - 30), 0),
+          } }
+          : item
+      )
+    );
+  };
 
   const spawnItem = (id: number, color: string): string => {
     const ref = `player_${id}`
@@ -163,8 +169,8 @@ export function ScreenApp() {
       ref: ref,
       color: color,
       position: {
-        x: window.innerWidth / 6,
-        y: window.innerHeight / 2
+        x: getRandomInt(window.innerWidth * 0.2, window.innerWidth * 0.8),
+        y: getRandomInt(window.innerHeight * 0.2, window.innerHeight * 0.8),
       }
     };
 

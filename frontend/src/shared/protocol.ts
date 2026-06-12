@@ -10,6 +10,7 @@ export type ServerMessage =
     | { type: "connected" }
     | { type: "new_player"; id: number, username: string, color: string }
     | { type: "player_left"; id: number }
+    | { type: "start_game" }
     | { type: "state"; status: string }
     | { type: "controller_input"; id: number; x: number; y: number }
     | { type: "controller_click"; id: number };
