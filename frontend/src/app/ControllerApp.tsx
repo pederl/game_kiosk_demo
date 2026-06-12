@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { WsClient } from "../shared/ws";
+import { CustomDropdown, DropdownOption } from "./CustomDropdown";
 import { ClientMessage, ServerMessage } from "../shared/protocol";
 import Joystick, { IJoystickChangeValue } from 'rc-joystick';
 
@@ -8,6 +9,30 @@ export function ControllerApp() {
   const [started, setStarted] = useState(false);
   const wsRef = useRef<WsClient | null>(null);
   const joystickRef = useRef(null);
+  // const colors = [ "red", "blue", "yellow", "green", "purple", "brown", "pink", "white" ]
+  const chosenColor = useRef<string>("red");
+  const [selectedColor, setSelectedColor] = useState<string | number | null>(null);
+
+  const colorOptions: DropdownOption[] = [
+    { value: "red", label: "Red" },
+    { value: "blue", label: "Blue" },
+    { value: "yellow", label: "Yellow" },
+    { value: "green", label: "Green" },
+    { value: "purple", label: "Purple" },
+    { value: "brown", label: "Brown" },
+    { value: "pink", label: "Pink" },
+    { value: "gray", label: "Gray" },
+  ];
+
+
+  const handleSelection = (option: DropdownOption) => {
+    setSelectedColor(option.value);
+    console.log("State updated in parent component to:", option.value);
+    if (option.value) {
+      chosenColor.current = option.value.toString();
+    }
+    console.log("chosen color:", chosenColor.current);
+  };
 
   // --- Start button handler (user gesture required) ---
   async function startController() {
@@ -68,7 +93,7 @@ export function ControllerApp() {
         wsRef.current?.send({
           type: "im_a_controller",
           username: "helloWorld",
-          color: "red"
+          color: chosenColor.current
         } as ClientMessage);
       }
     });
@@ -100,6 +125,13 @@ export function ControllerApp() {
         <div>
           <h1>Controller</h1>
 
+          <CustomDropdown
+            options={colorOptions}
+            selectedValue={selectedColor}
+            placeholder="Choose your color..."
+            onSelect={handleSelection}
+          />
+
           <button
             onClick={startController}
             style={{
@@ -128,7 +160,7 @@ export function ControllerApp() {
         position: "absolute", left: 0,
         height: "100dvh",
         width: "100vw",
-        background: "#ee0c0c",
+        background: chosenColor.current,
         color: "#4f13dd",
         touchAction: "none",
       }}
@@ -140,6 +172,7 @@ export function ControllerApp() {
         <div style={{ width: "50vw", height: "100vh", display: "grid", placeItems: "center", position: "absolute", right: -50, top: 50 }}>
           <button
             onTouchStart={click}
+            onClick={click}
             style={{
               fontSize: "50px",
               padding: "20px 32px",

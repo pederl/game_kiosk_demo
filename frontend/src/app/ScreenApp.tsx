@@ -69,7 +69,11 @@ export function ScreenApp() {
         } else if (msg.type === "player_left") {
           console.log("Player left");
           destroyItem(msg.id);
-          playerRef.current.filter(player => player.id !== msg.id);
+          playerRef.current = playerRef.current.filter(player => player.id !== msg.id);
+          console.log("Players left", playerRef.current.length);
+          if (playerRef.current.length === 0) {
+            setIsVisible(false);
+          }
         } else if (msg.type === "controller_input") {
           console.log("Controller input:", msg.x, msg.y);
           const player = playerRef.current.find(player => player.id === msg.id);
