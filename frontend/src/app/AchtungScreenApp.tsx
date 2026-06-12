@@ -4,12 +4,6 @@ import { ClientMessage, ServerMessage } from "../shared/protocol";
 import { useNavigate } from 'react-router-dom';
 
 
-interface SpawnedItem {
-  id: number;
-  x: number;
-  y: number;
-}
-
 interface Position {
   x: number;
   y: number;
