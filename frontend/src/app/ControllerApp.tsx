@@ -13,9 +13,9 @@ export function ControllerApp() {
   async function startController() {
     try {
       // Enter fullscreen (required before orientation lock)
-      if (document.documentElement.requestFullscreen) {
-        await document.documentElement.requestFullscreen();
-      }
+      // if (document.documentElement.requestFullscreen) {
+      //   await document.documentElement.requestFullscreen();
+      // }
 
       // Best‑effort landscape lock (works on Android, ignored on iOS)
       if (screen.orientation?.lock) {
@@ -66,7 +66,9 @@ export function ControllerApp() {
       console.log("Server message:", msg);
       if (msg.type === "connected") {
         wsRef.current?.send({
-          type: "im_a_controller"
+          type: "im_a_controller",
+          username: "helloWorld",
+          color: "red"
         } as ClientMessage);
       }
     });

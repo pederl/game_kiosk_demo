@@ -3,10 +3,11 @@ import { QRCodeSVG } from "qrcode.react";
 import { WsClient } from "../shared/ws";
 import { ClientMessage, ServerMessage } from "../shared/protocol";
 
-interface SpawnedItem {
+interface PlayerItem {
   id: number;
-  x: number;
-  y: number;
+  ref: string;
+  color: string;
+  position: Position;
 }
 
 interface Position {
@@ -14,29 +15,27 @@ interface Position {
   y: number;
 }
 
+interface Player {
+  id: number;
+  username: string;
+  itemRef: string;
+  color: string;
+  input: Position;
+  isClicked: boolean;
+}
+
 export function ScreenApp() {
   const ctrlUrl = `${window.location.origin}/ctrl`;
   const wsRef = useRef<WsClient | null>(null);
-  const [spawnedItems, setSpawnedItems] = useState<SpawnedItem[]>([]);
-  const inputRef = useRef({ x: 0, y: 0 })
-  const clickRef = useRef({ c: false })
-  const [coord, setCoord] = useState<Position>({ x: window.innerWidth / 6, y: window.innerHeight / 2 });
+  const [playerItems, setPlayerItems] = useState<PlayerItem[]>([]);
+  const playerRef = useRef<Player[]>([]);
+  // const inputRef = useRef<Position[]>([]);
+  // const clickRef = useRef<boolean[]>([]);
+  // const [coord, setCoord] = useState<Position>({ x: window.innerWidth / 6, y: window.innerHeight / 2 });
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const moveSpeed = 10;
   var playerNumber = 0;
   const boxRef = useRef<HTMLDivElement>(null);
-
-  // Bind the properties safely to inline styles using React.CSSProperties
-  const dynamicStyle: React.CSSProperties = {
-    position: 'absolute',
-    left: `${coord.x}px`,
-    bottom: `${coord.y}px`,
-    width: '30px',
-    height: '30px',
-    borderRadius: '50%',
-    backgroundColor: '#ff4757',
-    pointerEvents: 'none', // Prevent element from blocking events
-  };
 
   // --- WebSocket lifecycle ---
   useEffect(() => {
@@ -51,21 +50,40 @@ export function ScreenApp() {
           wsRef.current?.send({
             type: "im_a_screen"
           } as ClientMessage);
-        } else if (msg.type === "new_controller") {
-          console.log("Controller connected");
+        } else if (msg.type === "new_player") {
+          console.log("Controller connected", msg.id, msg.username, msg.color);
           playerNumber++;
           setIsVisible(true);
-          spawnItem();
+          const itemRef = spawnItem(msg.id, msg.color);
+          const player = ({
+            id: msg.id,
+            itemRef: itemRef,
+            color: msg.color,
+            input: {
+              x: 0,
+              y: 0,
+            },
+            isClicked: false,
+          } as Player);
+          playerRef.current.push(player);
+        } else if (msg.type === "player_left") {
+          console.log("Player left");
+          destroyItem(msg.id);
+          playerRef.current.filter(player => player.id !== msg.id);
         } else if (msg.type === "controller_input") {
           console.log("Controller input:", msg.x, msg.y);
-          inputRef.current = {
-            x: msg.x * moveSpeed,
-            y: msg.y * moveSpeed,
-          };
+          const player = playerRef.current.find(player => player.id === msg.id);
+          if (player) {
+            player.input = {
+              x: msg.x * moveSpeed,
+              y: msg.y * moveSpeed,
+            };
+          }
         } else if (msg.type === "controller_click") {
           console.log("click received");
-          clickRef.current = {
-            c: true
+          const player = playerRef.current.find(player => player.id === msg.id);
+          if (player) {
+            player.isClicked = true;
           }
         }
       });
@@ -90,28 +108,22 @@ export function ScreenApp() {
     function loop() {
       if (!running)
         return;
-      
-      setCoord((prev) => ({
-        x: Math.max(Math.min(prev.x + inputRef.current.x, window.innerWidth - 30), 0),
-        y: Math.max(Math.min(prev.y + inputRef.current.y, window.innerHeight - 30), 0),
-      }));
 
-      if (clickRef.current.c) {
-        clickRef.current = {
-          c: false
-        }
-
-        if (boxRef.current === null) {
-          return;
-        }
-        const rect = boxRef.current.getBoundingClientRect();
-        if (rect.left < coord.x + 15 &&
-          rect.right > coord.x + 15 &&
-          window.innerHeight - rect.top > coord.y + 15 &&
-          window.innerHeight - rect.bottom < coord.y + 15) {
+      const rect = boxRef.current?.getBoundingClientRect();
+      playerRef.current.forEach((player) => {
+        updatePlayerItemPos(player.id, player.input);
+        if (player.isClicked && rect) {
+          player.isClicked = false;
+          const pos = playerItems.find(item => item.id === player.id)?.position;
+          if (pos &&
+            rect.left < pos.x + 15 &&
+            rect.right > pos.x + 15 &&
+            window.innerHeight - rect.top > pos.y + 15 &&
+            window.innerHeight - rect.bottom < pos.y + 15) {
             console.log("START GAME!");
+          }
         }
-      }
+      });
 
       requestAnimationFrame(loop);
     }
@@ -123,16 +135,39 @@ export function ScreenApp() {
     };
   });
 
-  const spawnItem = () => {
+  const updatePlayerItemPos = (id: number, input: Position) => {
+      setPlayerItems((prevItems) =>
+        prevItems.map((item) =>
+          item.id === id
+            ? { ...item, position: {
+              x: Math.max(Math.min(item.position.x + input.x, window.innerWidth - 30), 0),
+              y: Math.max(Math.min(item.position.y + input.y, window.innerHeight - 30), 0),
+            } }
+            : item
+        )
+      );
+    };
+
+  const spawnItem = (id: number, color: string): string => {
+    const ref = `player_${id}`
     const newItem = {
-      ref: '$player_{playerNumber}',
-      id: playerNumber, // Unique key requirement
-      x: 50,
-      y: 50,
+      id: id, // Unique key requirement
+      ref: ref,
+      color: color,
+      position: {
+        x: window.innerWidth / 6,
+        y: window.innerHeight / 2
+      }
     };
 
     // 3. Append the new item data to state immutably 
-    setSpawnedItems((prevItems) => [...prevItems, newItem]);
+    setPlayerItems((prevItems) => [...prevItems, newItem]);
+    console.log("Item spawned?", id, ref, color, newItem.position.x, newItem.position.y)
+    return ref;
+  };
+
+  const destroyItem = (id: number) => {
+    setPlayerItems((prevItems) => prevItems.filter(item => item.id !== id));
   };
 
   return (
@@ -200,13 +235,19 @@ export function ScreenApp() {
         </div>
       )}
 
-      {spawnedItems.map((item) => (
-        <div
-          key={item.id}
-          style={dynamicStyle}
-        />
-      ))}
-
+      {playerItems.map((item) => {
+        const itemStyle: React.CSSProperties = {
+          position: 'absolute',
+          left: `${item.position.x}px`,
+          bottom: `${item.position.y}px`,
+          width: '30px',
+          height: '30px',
+          borderRadius: '50%',
+          backgroundColor: `${item.color}`,
+          pointerEvents: 'none', // Prevent element from blocking events
+        };
+        return <div key={item.ref} style={itemStyle} />
+      })};
     </div>
   );
 }

@@ -5,7 +5,7 @@ use axum::{
     response::IntoResponse,
 };
 use futures::{SinkExt, StreamExt, stream::SplitSink};
-use crate::state::SharedState;
+use crate::state::{PlayerConnection, SharedState};
 use crate::ws::protocol::{ClientMessage, ServerMessage};
 
 enum HandleResult {
@@ -24,6 +24,7 @@ async fn handle_socket(socket: WebSocket, state: SharedState) {
     tracing::info!("WebSocket connected");
 
     let (mut sender, mut receiver) = socket.split();
+    let mut player_id: Option<i32> = None;
 
     let reply = ServerMessage::Connected;
     let _ = sender
@@ -39,7 +40,7 @@ async fn handle_socket(socket: WebSocket, state: SharedState) {
             Message::Text(text) => {
                 match serde_json::from_str::<ClientMessage>(&text) {
                     Ok(client_msg) => {
-                        match handle_client_message(client_msg, &state, &mut sender).await {
+                        match handle_client_message(client_msg, &state, &mut sender, &mut player_id).await {
                             HandleResult::BecomeScreen => {
                                 tracing::info!("Screen registered");
                                 return;
@@ -59,6 +60,20 @@ async fn handle_socket(socket: WebSocket, state: SharedState) {
         }
     }
 
+    if let Some(id) = player_id {
+        let mut app_state = state.lock().await;
+        app_state.players.remove(&id);
+
+        if let Some(screen) = app_state.screen.as_mut() {
+            let msg = ServerMessage::PlayerLeft { id: id };
+            let _ = screen
+                        .send(Message::Text(
+                            serde_json::to_string(&msg).unwrap().into(),
+                        ))
+                        .await;
+        }
+    }
+
     tracing::info!("WebSocket disconnected");
 }
 
@@ -66,6 +81,7 @@ async fn handle_client_message(
     msg: ClientMessage,
     state: &SharedState,
     sender: &mut Option<SplitSink<WebSocket, Message>>,
+    player_id: &mut Option<i32>
 ) -> HandleResult {
     match msg {
         ClientMessage::Ping => {
@@ -82,29 +98,41 @@ async fn handle_client_message(
             return HandleResult::Continue;
         }
  
-        ClientMessage::ImAController => {
-            {
+        ClientMessage::ImAController {username, color } => {
+            let id = {
                 let mut app_state = state.lock().await;
-                if let Some(screen) = &mut app_state.screen {
-                    let reply = ServerMessage::NewController { client_id: "player_1".to_string() };
-                    let _ = screen
-                        .send(Message::Text(
-                            serde_json::to_string(&reply).unwrap().into(),
-                        ))
-                        .await;
-                }
-            }
-            return HandleResult::Continue;
-        }
+                let id = app_state.next_player_id;
+                app_state.next_player_id += 1;
+                let connection = PlayerConnection {
+                    id: id,
+                    username: username.clone(),
+                    color: color.clone(),
+                };
+                app_state.players.insert(id, connection);
+                *player_id = Some(id);
 
-        ClientMessage::ControllerInput {x, y } => {
-            tracing::info!("Input: x= {x}, y={y}");
+                id
+            };
 
             let mut app_state = state.lock().await;
             if let Some(screen) = &mut app_state.screen {
-                let response = ServerMessage::ControllerInput { x, y };
+                let response = ServerMessage::NewPlayer { id: id, username, color };
                 let json = serde_json::to_string(&response).unwrap();
                 let _ = screen.send(Message::Text(json.into())).await;
+            };
+            return HandleResult::Continue;
+        }
+
+        ClientMessage::ControllerInput { x, y } => {
+            tracing::info!("Input: x= {x}, y={y}");
+            
+            if let Some(id) = *player_id {
+                let mut app_state = state.lock().await;
+                if let Some(screen) = &mut app_state.screen {
+                    let response = ServerMessage::ControllerInput { id, x, y };
+                    let json = serde_json::to_string(&response).unwrap();
+                    let _ = screen.send(Message::Text(json.into())).await;
+                }
             }
             return HandleResult::Continue;
         }
@@ -112,12 +140,14 @@ async fn handle_client_message(
         ClientMessage::ControllerClick => {
             tracing::info!("Click handled");
 
-            let mut app_state = state.lock().await;
-            if let Some(screen) = &mut app_state.screen {
-                let response = ServerMessage::ControllerClick;
-                let json = serde_json::to_string(&response).unwrap();
-                let _ = screen.send(Message::Text(json.into())).await;
-            }
+            if let Some(id) = *player_id {
+                let mut app_state = state.lock().await;
+                if let Some(screen) = &mut app_state.screen {
+                    let response = ServerMessage::ControllerClick { id };
+                    let json = serde_json::to_string(&response).unwrap();
+                    let _ = screen.send(Message::Text(json.into())).await;
+                }
+            };
             return HandleResult::Continue;
         }
     }

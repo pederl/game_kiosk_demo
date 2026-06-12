@@ -10,10 +10,10 @@ pub enum ClientMessage {
     ImAScreen,
 
     #[serde(rename = "im_a_controller")]
-    ImAController,
+    ImAController { username: String, color: String },
 
     #[serde(rename = "controller_input")]
-    ControllerInput {x: f32, y: f32 },
+    ControllerInput { x: f32, y: f32 },
 
     #[serde(rename = "controller_click")]
     ControllerClick,
@@ -28,15 +28,18 @@ pub enum ServerMessage {
     #[serde(rename = "connected")]
     Connected,
 
-    #[serde(rename = "new_controller")]
-    NewController { client_id: String},
+    #[serde(rename = "new_player")]
+    NewPlayer { id: i32, username: String, color: String },
+
+    #[serde(rename = "player_left")]
+    PlayerLeft { id: i32 },
 
     #[serde(rename = "state")]
     State { status: String},
 
     #[serde(rename = "controller_input")]
-    ControllerInput {x: f32, y: f32 },
+    ControllerInput { id: i32, x: f32, y: f32 },
 
     #[serde(rename = "controller_click")]
-    ControllerClick,
+    ControllerClick { id: i32 },
 }

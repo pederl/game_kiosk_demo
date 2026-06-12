@@ -17,6 +17,7 @@
     * end game when only 1 player left
     * add highscore (and save?)
     * go back to main screen and show highscore
+- wrap it up
 
     cargo run
     npm run -- dev --host

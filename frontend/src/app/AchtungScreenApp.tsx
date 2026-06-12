@@ -109,7 +109,7 @@ export function AchtungScreenApp() {
           wsRef.current?.send({
             type: "im_a_screen"
           } as ClientMessage);
-        } else if (msg.type === "new_controller") {
+        } else if (msg.type === "new_player") {
           console.log("Controller connected");
           spawnItem();
         } else if (msg.type === "controller_input") {
