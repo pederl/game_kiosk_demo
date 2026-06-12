@@ -261,7 +261,7 @@ export function ScreenApp() {
           pointerEvents: 'none', // Prevent element from blocking events
         };
         return <div key={item.ref} style={itemStyle} />
-      })};
+      })}
     </div>
   );
 }
