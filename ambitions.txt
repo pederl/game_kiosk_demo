@@ -6,6 +6,7 @@
     * add highscore (and save?)
     * show highscore
 - wrap it up
+- add wifi qr-code to corner
 
     cargo run
     npm run -- dev --host
