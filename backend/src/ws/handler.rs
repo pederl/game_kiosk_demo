@@ -124,7 +124,7 @@ async fn handle_client_message(
         }
 
         ClientMessage::ControllerInput { x, y } => {
-            tracing::info!("Input: x= {x}, y={y}");
+            // tracing::info!("Input: x= {x}, y={y}");
             
             if let Some(id) = *player_id {
                 let mut app_state = state.lock().await;

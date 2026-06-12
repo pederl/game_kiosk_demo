@@ -72,7 +72,7 @@ export function ControllerApp() {
       y = Math.sin(val.angle * Math.PI / 180) * norm;
     }
 
-    console.log("Joystick change:", x, y);
+    // console.log("Joystick change:", x, y);
     wsRef.current?.send({
       type: "controller_input",
       x: x,

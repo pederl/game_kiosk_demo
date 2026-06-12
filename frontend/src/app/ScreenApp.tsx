@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { WsClient } from "../shared/ws";
 import { ClientMessage, ServerMessage } from "../shared/protocol";
+import { useNavigate } from 'react-router-dom';
 
 interface PlayerItem {
   id: number;
@@ -25,6 +26,7 @@ interface Player {
 }
 
 export function ScreenApp() {
+  const navigate = useNavigate();
   const ctrlUrl = `${window.location.origin}/ctrl`;
   const wsRef = useRef<WsClient | null>(null);
   const [playerItems, setPlayerItems] = useState<PlayerItem[]>([]);
@@ -36,6 +38,7 @@ export function ScreenApp() {
   const moveSpeed = 10;
   var playerNumber = 0;
   const boxRef = useRef<HTMLDivElement>(null);
+
 
   // --- WebSocket lifecycle ---
   useEffect(() => {
@@ -75,7 +78,7 @@ export function ScreenApp() {
             setIsVisible(false);
           }
         } else if (msg.type === "controller_input") {
-          console.log("Controller input:", msg.x, msg.y);
+          // console.log("Controller input:", msg.x, msg.y);
           const player = playerRef.current.find(player => player.id === msg.id);
           if (player) {
             player.input = {
@@ -125,6 +128,7 @@ export function ScreenApp() {
             window.innerHeight - rect.top > pos.y + 15 &&
             window.innerHeight - rect.bottom < pos.y + 15) {
             console.log("START GAME!");
+            navigate('/achtung');
           }
         }
       });
